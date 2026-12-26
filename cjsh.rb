@@ -1,120 +1,52 @@
-require "digest"
-
 class Cjsh < Formula
-  desc "POSIX Shell Scripting meets Modern Shell Features"
+  desc "POSIX shell with interactive completion and syntax highlighting"
   homepage "https://github.com/cjshell/cjsh"
-  url "https://github.com/cjshell/cjsh/archive/refs/tags/v2.0.3.tar.gz"
-  sha256 "30235a57abc7fbe14851f7404ea39b79358a6101bc914337d93c686d230177ca"
+  url "https://github.com/cjshell/cjsh/releases/download/v2.0.3/cjsh-v2.0.3-macos-universal2.tar.gz"
+  sha256 "aea2a8505f7d26887040e73a3bb8e2e8de8a91eddbed6ea2ff6a33f79c22138d"
   license "MIT"
-  head "https://github.com/cjshell/cjsh.git", branch: "master"
 
-  STABLE_GIT_HASH = "2b968444".freeze
+  head do
+    url "https://github.com/cjshell/cjsh.git", branch: "master"
 
-  PREBUILT_SHA256 = {
-    "macos-arm64" => "a9999fa06e83064c103259bc7a48aaa4871b9493485121ec2ba2054b00e9e4be",
-    "macos-x86_64" => "0c86747378c859469ab549a6fade1280ce3566e22751025de9ae47ea9ddb095d",
-    "linux-gnu-arm64" => "ba512045482d7e9edb12eeabce52aa75763bc980e9aa698a3d822bf95bf30cba",
-    "linux-gnu-x86_64" => "df3746f9c433d1fb5818693994a565cc801169cc96bbe4410b3ee96717d42e37",
-  }.freeze
+    depends_on "cmake" => :build
+  end
 
-  depends_on "cmake" => :build
+  on_linux do
+    on_arm do
+      url "https://github.com/cjshell/cjsh/releases/download/v2.0.3/cjsh-v2.0.3-linux-gnu-arm64.tar.gz"
+      sha256 "ba512045482d7e9edb12eeabce52aa75763bc980e9aa698a3d822bf95bf30cba"
+    end
+    on_intel do
+      url "https://github.com/cjshell/cjsh/releases/download/v2.0.3/cjsh-v2.0.3-linux-gnu-x86_64.tar.gz"
+      sha256 "df3746f9c433d1fb5818693994a565cc801169cc96bbe4410b3ee96717d42e37"
+    end
+  end
 
-  conflicts_with "#{Tap.from_path(__FILE__)&.name || "cjshell/tap"}/cjsh-dev", because: "both install `cjsh` binaries"
+  tap_name = Tap.from_path(__FILE__)&.name || "cjshell/tap"
+  conflicts_with "#{tap_name}/cjsh-dev", because: "both install `cjsh` binaries"
 
   def install
-    unless install_prebuilt
-      install_from_source
-    end
-
-    system "#{bin}/cjsh", "--version"
-  end
-
-  def install_prebuilt
-    target = prebuilt_target
-    return false unless target
-
-    archive = buildpath/"cjsh-prebuilt.tar.gz"
-    archive_url = "https://github.com/cjshell/cjsh/releases/download/v#{version}/cjsh-v#{version}-#{target}.tar.gz"
-
-    begin
-      system "curl", "-fL", "--retry", "3", "--silent", "--show-error", archive_url, "-o", archive
-    rescue StandardError => e
-      opoo "Prebuilt cjsh archive unavailable (#{e.message}); building from source"
-      return false
-    end
-
-    expected_sha256 = self.class::PREBUILT_SHA256.fetch(target)
-    actual_sha256 = Digest::SHA256.file(archive).hexdigest
-    raise "Prebuilt cjsh archive checksum mismatch: expected #{expected_sha256}, got #{actual_sha256}" unless actual_sha256 == expected_sha256
-
-    mkdir "prebuilt"
-    system "tar", "-xzf", archive, "-C", "prebuilt", "--strip-components=1"
-    bin.install "prebuilt/cjsh"
-    true
-  end
-
-  def prebuilt_target
-    architecture = if Hardware::CPU.arm?
-      "arm64"
-    elsif Hardware::CPU.intel?
-      "x86_64"
-    end
-    return unless architecture
-
-    if OS.mac?
-      "macos-#{architecture}"
-    elsif OS.linux?
-      "linux-gnu-#{architecture}"
+    if build.head?
+      system "cmake", "-S", ".", "-B", "build", "-DCJSH_BUILD_TESTS=OFF", *std_cmake_args
+      system "cmake", "--build", "build"
+      system "cmake", "--install", "build"
+    else
+      bin.install "cjsh"
+      prefix.install "THIRD_PARTY_NOTICES"
     end
   end
 
-  def install_from_source
-    git_hash = begin
-      if (buildpath/".git").directory?
-        Utils.safe_popen_read("git", "-C", buildpath, "rev-parse", "--short", "HEAD").strip
-      elsif stable?
-        self.class::STABLE_GIT_HASH
-      else
-        version.to_s
-      end
-    rescue
-      stable? ? self.class::STABLE_GIT_HASH : version.to_s
-    end
-
-    git_hash = "unknown" if git_hash.blank?
-    ENV["CJSH_GIT_HASH_OVERRIDE"] = git_hash
-
-    args = std_cmake_args + [
-      "-DCMAKE_BUILD_TYPE=Release",
-      "-DCJSH_BUILD_TESTS=OFF",
-      "-DBUILD_TESTING=OFF"
-    ]
-    system "cmake", "-S", ".", "-B", "build", *args
-    system "cmake", "--build", "build"
-    system "cmake", "--install", "build"
-  end
-
-  def uninstall
-    (bin/"cjsh").unlink if (bin/"cjsh").exist?
-
-    if File.exist?("/etc/shells") && File.read("/etc/shells").include?("#{bin}/cjsh")
-      ohai "Removing #{bin}/cjsh from /etc/shells"
-      system "sudo", "sed", "-i", "", "/#{bin.to_s.gsub("/", "\\/")}\\/cjsh/d", "/etc/shells"
-    end
-
-    ohai "Additional files that can be manually removed:"
-    puts "  ~/.cache/cjsh/        (cache directory)"
-    puts "  ~/.cjprofile          (profile file)"
-    puts "  ~/.cjshrc             (rc file)"
-    puts "  ~/.cjsh_logout        (logout file)"
-    puts ""
-    puts "If cjsh was set as your login shell, change it back with:"
-    puts "  chsh -s /bin/bash  # or /bin/zsh"
+  def caveats
+    <<~EOS
+      To make cjsh your login shell, run these commands:
+        echo #{HOMEBREW_PREFIX}/bin/cjsh | sudo tee -a /etc/shells
+        chsh -s #{HOMEBREW_PREFIX}/bin/cjsh
+      Before you uninstall cjsh, change your login shell back.
+    EOS
   end
 
   test do
-    assert_match "cjsh", shell_output("#{bin}/cjsh --version 2>&1")
-
-    assert_match "hello", shell_output("#{bin}/cjsh -c 'echo hello'")
+    assert_match "cjsh v#{version}", shell_output("#{bin}/cjsh --version") unless head?
+    assert_equal "hello\n", shell_output("#{bin}/cjsh -c 'echo hello'")
   end
 end

@@ -1,5 +1,5 @@
 class CjshDev < Formula
-  desc "POSIX Shell Scripting meets Modern Shell Features."
+  desc "POSIX Shell Scripting meets Modern Shell Features"
   homepage "https://github.com/cjshell/cjsh"
   license "MIT"
   head "https://github.com/cjshell/cjsh.git", branch: "master"
@@ -8,7 +8,8 @@ class CjshDev < Formula
 
   depends_on "cmake" => :build
 
-  conflicts_with "#{Tap.from_path(__FILE__)&.name || "cjshell/tap"}/cjsh", because: "both install `cjsh` binaries"
+  tap_name = Tap.from_path(__FILE__)&.name || "cjshell/tap"
+  conflicts_with "#{tap_name}/cjsh", because: "both install `cjsh` binaries"
 
   def install
     refresh_git_tags
@@ -60,24 +61,6 @@ class CjshDev < Formula
       Any non-tagged releases or commits do not have the promise of not containing non-breaking changes or working builds.
       For maximum build safety and usability, stick to tagged releases or through package manager installs of released builds.
     EOS
-  end
-
-  def uninstall
-    (bin/"cjsh").unlink if (bin/"cjsh").exist?
-
-    if File.exist?("/etc/shells") && File.read("/etc/shells").include?("#{bin}/cjsh")
-      ohai "Removing #{bin}/cjsh from /etc/shells"
-      system "sudo", "sed", "-i", "", "/#{bin.to_s.gsub("/", "\\/")}\\/cjsh/d", "/etc/shells"
-    end
-
-    ohai "Additional files that can be manually removed:"
-    puts "  ~/.cache/cjsh/        (cache directory)"
-    puts "  ~/.cjprofile          (profile file)"
-    puts "  ~/.cjshrc             (rc file)"
-    puts "  ~/.cjsh_logout        (logout file)"
-    puts ""
-    puts "If cjsh was set as your login shell, change it back with:"
-    puts "  chsh -s /bin/bash  # or /bin/zsh"
   end
 
   test do
