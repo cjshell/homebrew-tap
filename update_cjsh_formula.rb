@@ -10,8 +10,7 @@ tag = release.fetch("tag_name")
 digests = release.fetch("assets").to_h { |asset| [asset.fetch("name"), asset.fetch("digest")] }
 
 formula = File.read(path)
-updated = formula.gsub(/^( +version) ".*"$/, %Q(\\1 "#{tag.delete_prefix("v")}"))
-updated.gsub!(%r{download/[^"]+/cjsh-v[\d.]+-([\w-]+\.tar\.gz)"(.*?sha256 ")\h{64}}m) do
+updated = formula.gsub(%r{download/[^"]+/cjsh-v[\d.]+-([\w-]+\.tar\.gz)"(.*?sha256 ")\h{64}}m) do
   name = "cjsh-#{tag}-#{Regexp.last_match(1)}"
   rest = Regexp.last_match(2)
   digest = digests.fetch(name).delete_prefix("sha256:")
