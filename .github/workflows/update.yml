@@ -1,0 +1,64 @@
+name: Update cjsh
+# cjsh has no key for this repository, so this workflow looks for new releases.
+on:
+  schedule:
+    - cron: '13 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: update
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    outputs:
+      commit: ${{ steps.update.outputs.commit }}
+      tag: ${{ steps.update.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v6
+      - id: update
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ruby update_cjsh_formula.rb
+          git diff --quiet && exit 0
+          tag=$(grep -m 1 -oE 'v[0-9]+\.[0-9]+\.[0-9]+' cjsh.rb)
+          # A branch from an earlier run shows that its checks failed. Start this workflow manually to try again.
+          if [ "$GITHUB_EVENT_NAME" = schedule ] && git ls-remote --exit-code origin "refs/heads/update/$tag"; then
+            exit 0
+          fi
+          # Only the release workflow of cjsh can sign the checksums.
+          gh release download "$tag" -R cjshell/cjsh -p SHA256SUMS -D "$RUNNER_TEMP"
+          gh attestation verify "$RUNNER_TEMP/SHA256SUMS" -R cjshell/cjsh \
+            --signer-workflow cjshell/cjsh/.github/workflows/release.yml
+          grep -oE '[0-9a-f]{64}' cjsh.rb | while read -r checksum; do
+            grep "^$checksum " "$RUNNER_TEMP/SHA256SUMS"
+          done
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -am "Update cjsh to $tag"
+          git push -f origin "HEAD:refs/heads/update/$tag"
+          echo "commit=$(git rev-parse HEAD)" >>"$GITHUB_OUTPUT"
+          echo "tag=$tag" >>"$GITHUB_OUTPUT"
+  checks:
+    needs: update
+    if: needs.update.outputs.commit != ''
+    uses: ./.github/workflows/tap.yml
+    with:
+      ref: ${{ needs.update.outputs.commit }}
+  merge:
+    needs: [update, checks]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ needs.update.outputs.commit }}
+          fetch-depth: 0
+      - env:
+          TAG: ${{ needs.update.outputs.tag }}
+        run: git push --atomic origin HEAD:refs/heads/main ":refs/heads/update/$TAG"
