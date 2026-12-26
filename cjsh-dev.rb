@@ -8,7 +8,8 @@ class CjshDev < Formula
 
   depends_on "cmake" => :build
 
-  conflicts_with "#{Tap.from_path(__FILE__)&.name || "cjshell/tap"}/cjsh", because: "both install `cjsh` binaries"
+  tap_name = Tap.from_path(__FILE__)&.name || "cjshell/tap"
+  conflicts_with "#{tap_name}/cjsh", because: "both install `cjsh` binaries"
 
   def install
     refresh_git_tags
