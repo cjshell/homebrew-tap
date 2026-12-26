@@ -2,11 +2,11 @@ require "digest"
 
 class Cjsh < Formula
   desc "POSIX Shell Scripting meets Modern Shell Features"
-  homepage "https://github.com/CadenFinley/cjsh"
-  url "https://github.com/CadenFinley/cjsh/archive/refs/tags/v2.0.3.tar.gz"
+  homepage "https://github.com/cjshell/cjsh"
+  url "https://github.com/cjshell/cjsh/archive/refs/tags/v2.0.3.tar.gz"
   sha256 "30235a57abc7fbe14851f7404ea39b79358a6101bc914337d93c686d230177ca"
   license "MIT"
-  head "https://github.com/CadenFinley/cjsh.git", branch: "master"
+  head "https://github.com/cjshell/cjsh.git", branch: "master"
 
   STABLE_GIT_HASH = "2b968444".freeze
 
@@ -34,7 +34,7 @@ class Cjsh < Formula
     return false unless target
 
     archive = buildpath/"cjsh-prebuilt.tar.gz"
-    archive_url = "https://github.com/CadenFinley/cjsh/releases/download/v#{version}/cjsh-v#{version}-#{target}.tar.gz"
+    archive_url = "https://github.com/cjshell/cjsh/releases/download/v#{version}/cjsh-v#{version}-#{target}.tar.gz"
 
     begin
       system "curl", "-fL", "--retry", "3", "--silent", "--show-error", archive_url, "-o", archive

@@ -1,7 +1,7 @@
 # Homebrew tap for cjsh
 
-![Version](https://img.shields.io/github/v/release/CadenFinley/cjsh?label=version&color=blue)
-[cjsh](https://github.com/CadenFinley/cjsh)
+![Version](https://img.shields.io/github/v/release/cjshell/cjsh?label=version&color=blue)
+[cjsh](https://github.com/cjshell/cjsh)
 
 Install CJ's Shell on macOS or Linux.
 
@@ -17,4 +17,4 @@ Both formulas install the same `cjsh` command.
 ## Issues
 
 Report [installation issues](https://github.com/cjshell/homebrew-tap/issues) here.
-Report [shell issues](https://github.com/CadenFinley/cjsh/issues) in the main repository.
+Report [shell issues](https://github.com/cjshell/cjsh/issues) in the main repository.
