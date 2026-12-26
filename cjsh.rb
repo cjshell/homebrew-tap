@@ -19,7 +19,7 @@ class Cjsh < Formula
 
   depends_on "cmake" => :build
 
-  conflicts_with "cjsh-dev", because: "both install `cjsh` binaries"
+  conflicts_with "#{Tap.from_path(__FILE__)&.name || "cjshell/tap"}/cjsh-dev", because: "both install `cjsh` binaries"
 
   def install
     unless install_prebuilt

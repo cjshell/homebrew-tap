@@ -1,0 +1,29 @@
+name: Homebrew tap migration
+on: [pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  migration:
+    runs-on: macos-latest
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: "1"
+      HOMEBREW_NO_ANALYTICS: "1"
+      HOMEBREW_MAKE_JOBS: "2"
+    steps:
+      - uses: actions/checkout@v6
+      - name: Check both tap names and migrate an installation
+        run: |
+          for tap in cadenfinley/tap cjshell/tap; do
+            brew tap "$tap" "$GITHUB_WORKSPACE"
+            if brew command trust >/dev/null 2>&1; then
+              brew trust --formula "$tap/cjsh" "$tap/cjsh-dev"
+            fi
+          done
+          for tap in cadenfinley/tap cjshell/tap; do
+            brew info "$tap/cjsh" | grep -F "$tap/cjsh-dev"
+            brew info "$tap/cjsh-dev" | grep -F "$tap/cjsh"
+          done
+          brew install cadenfinley/tap/cjsh
+          brew reinstall cjshell/tap/cjsh
+          brew untap cadenfinley/tap
+          brew test cjshell/tap/cjsh
