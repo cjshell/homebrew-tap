@@ -21,7 +21,7 @@ Report [shell issues](https://github.com/cjshell/cjsh/issues) in the main reposi
 
 ## Releases
 
-The [update workflow](.github/workflows/update.yml) looks for a new cjsh release each hour.
+The [update workflow](.github/workflows/update.yml) requests a check for a new cjsh release every ten minutes. GitHub can delay or skip these checks.
 It checks the signature of the release checksums, installs and tests the new formula, and then merges the change.
 
 To start the update immediately, run `gh workflow run update.yml -R cjshell/homebrew-tap`.
