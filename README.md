@@ -21,11 +21,9 @@ Report [shell issues](https://github.com/cjshell/cjsh/issues) in the main reposi
 
 ## Releases
 
-The [update workflow](.github/workflows/update.yml) requests a check for a new cjsh release every ten minutes. GitHub can delay or skip these checks.
+The [update workflow](.github/workflows/update.yml) starts when cjsh publishes a stable release.
 It checks the signature of the release checksums, installs and tests the new formula, and then merges the change.
 
-To start the update immediately, run `gh workflow run update.yml -R cjshell/homebrew-tap`.
-If a check fails, the workflow keeps the change on an `update/` branch. The schedule does not try that version again.
-Correct the cause, and then start the workflow manually.
-
-GitHub stops the schedule after 60 days without a commit. Start the workflow manually then.
+To start the update by hand, run `gh workflow run update.yml -R cjshell/homebrew-tap`.
+If a check fails, the workflow keeps the change on an `update/` branch.
+Correct the cause, and then start the workflow by hand.

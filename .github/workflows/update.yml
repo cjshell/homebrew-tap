@@ -1,9 +1,6 @@
 name: Update cjsh
-# cjsh has no key for this repository, so this workflow looks for new releases.
+# The release workflow of cjsh starts this workflow.
 on:
-  schedule:
-    # GitHub skips many scheduled runs, so request one every ten minutes.
-    - cron: '3-59/10 * * * *'
   workflow_dispatch:
 permissions:
   contents: read
@@ -26,10 +23,6 @@ jobs:
           ruby update_cjsh_formula.rb
           git diff --quiet && exit 0
           tag=$(grep -oE 'v[0-9]+\.[0-9]+\.[0-9]+' cjsh.rb | sort -u)
-          # A branch from an earlier run shows that its checks failed. Start this workflow manually to try again.
-          if [ "$GITHUB_EVENT_NAME" = schedule ] && git ls-remote --exit-code origin "refs/heads/update/$tag"; then
-            exit 0
-          fi
           # Only the release workflow of cjsh can sign the checksums.
           gh release download "$tag" -R cjshell/cjsh -p SHA256SUMS -D "$RUNNER_TEMP"
           gh attestation verify "$RUNNER_TEMP/SHA256SUMS" -R cjshell/cjsh \
