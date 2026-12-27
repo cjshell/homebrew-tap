@@ -24,7 +24,7 @@ jobs:
         run: |
           ruby update_cjsh_formula.rb
           git diff --quiet && exit 0
-          tag=$(grep -m 1 -oE 'v[0-9]+\.[0-9]+\.[0-9]+' cjsh.rb)
+          tag=$(grep -oE 'v[0-9]+\.[0-9]+\.[0-9]+' cjsh.rb | sort -u)
           # A branch from an earlier run shows that its checks failed. Start this workflow manually to try again.
           if [ "$GITHUB_EVENT_NAME" = schedule ] && git ls-remote --exit-code origin "refs/heads/update/$tag"; then
             exit 0
