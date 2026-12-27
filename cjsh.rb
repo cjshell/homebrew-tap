@@ -32,6 +32,7 @@ class Cjsh < Formula
       system "cmake", "--install", "build"
     else
       bin.install "cjsh"
+      man1.install "cjsh.1"
       prefix.install "THIRD_PARTY_NOTICES"
     end
   end
