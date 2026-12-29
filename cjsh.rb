@@ -1,8 +1,8 @@
 class Cjsh < Formula
   desc "POSIX shell with interactive completion and syntax highlighting"
   homepage "https://github.com/cjshell/cjsh"
-  url "https://github.com/cjshell/cjsh/releases/download/v2.2.0/cjsh-v2.2.0-macos-universal2.tar.gz"
-  sha256 "66adf9ec851038bbc53dbe654111cf0f7eaa961a791a47fc6a0c645ec921c68d"
+  url "https://github.com/cjshell/cjsh/releases/download/v2.2.1/cjsh-v2.2.1-macos-universal2.tar.gz"
+  sha256 "c868535a24e687b5cba570dac1f281b6de4a9758ed980a1f16cf75e29c5f38ce"
   license "MIT"
 
   head do
@@ -13,12 +13,12 @@ class Cjsh < Formula
 
   on_linux do
     on_arm do
-      url "https://github.com/cjshell/cjsh/releases/download/v2.2.0/cjsh-v2.2.0-linux-gnu-arm64.tar.gz"
-      sha256 "909dd8b746a6aa8a9de97df8f4db514a4c21dfc9842ed34eb480766e1edc9792"
+      url "https://github.com/cjshell/cjsh/releases/download/v2.2.1/cjsh-v2.2.1-linux-gnu-arm64.tar.gz"
+      sha256 "135ea78efba20e2e4a8a8cb04fb696388eb4840b88a78b3fa5e06b07d8dcd65b"
     end
     on_intel do
-      url "https://github.com/cjshell/cjsh/releases/download/v2.2.0/cjsh-v2.2.0-linux-gnu-x86_64.tar.gz"
-      sha256 "fea1dce3db75139a0e40b6876d735b14fa4bb2db510a72886ff82b33cf120c19"
+      url "https://github.com/cjshell/cjsh/releases/download/v2.2.1/cjsh-v2.2.1-linux-gnu-x86_64.tar.gz"
+      sha256 "a92da678bf1438c680ecff5d68702ee79f27153369b3507e8eb7186e4d9ec90e"
     end
   end
 
